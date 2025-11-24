@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS TAXI – Carte interactive</title>
+
+<style>
+  /* Beau fond animé */
+  body, html {
+    margin:0; padding:0;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+    height: 100%;
+    background: linear-gradient(135deg, #ffffff, #ffd000ec, #ffd00092, #fffefc);
+    background-size: 600% 600%;
+    animation: gradientBG 20s ease infinite;
+    color:#000;
+  }
+  @keyframes gradientBG {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+  }
+
+  a {text-decoration:none; color:inherit; cursor:pointer;}
+  header {text-align:center; padding:40px 20px; position:relative; z-index:1;}
+  header h1 {font-size:36px; color:#000000; margin-bottom:10px;}
+  header p {font-size:18px;}
+  nav {background:#ffd000; display:flex; justify-content:center; flex-wrap:wrap; padding:12px 0; position:relative; z-index:1;}
+  nav a {color:#000; margin:10px 20px; font-weight:bold; transition:0.3s;}
+  nav a:hover {color:#333;}
+  section {display:none; padding:60px 20px; position:relative; z-index:1;}
+  section h2 {text-align:center; font-size:32px; margin-bottom:30px;}
+  .btn {display:inline-block; background:#f4f4f4; color:#000; padding:14px 28px; border-radius:8px; font-weight:bold; margin-top:30px; cursor:pointer; transition:0.3s;}
+  .btn:hover {background:#000000; color:#fff;}
+  .grille {display:flex; flex-wrap:wrap; justify-content:center; gap:25px;}
+  .service-card, .carte {background:#ffffff; border-radius:12px; width:260px; text-align:center; padding:25px 15px; box-shadow:0 6px 20px rgba(0,0,0,0.3); transition:0.3s;}
+  .service-card:hover, .carte:hover {transform:translateY(-5px); box-shadow:0 12px 30px rgba(0,0,0,0.5);}
+  .service-card img {width:60px; height:60px; margin-bottom:15px;}
+  .service-card h3, .carte h3 {margin:10px 0;}
+  .service-card p, .carte p {font-size:15px; line-height:1.4;}
+  .vehicules {display:flex; flex-wrap:wrap; justify-content:center; gap:70px;}
+  .carte img {width:100%; height:200px; object-fit:cover;}
+  form {max-width:500px; margin:auto; background:#111; padding:25px; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.3);}
+  input, textarea, select {width:100%; padding:12px; margin:8px 0; border-radius:6px; border:1px solid #555; background:#111; color:#fff; font-size:15px;}
+  input::placeholder, textarea::placeholder {color:#ccc;}
+  button {width:100%; padding:14px; background:#ffcc00; border:none; border-radius:6px; font-weight:bold; cursor:pointer; margin-top:10px; transition:0.3s;}
+  button:hover {background:#e6b800;}
+  footer {background:#111; color:#fff; text-align:center; padding:25px; margin-top:50px;}
+  @media (max-width:768px) {.grille,.vehicules {flex-direction:column; align-items:center;}}
+
+  .autocomplete-suggestions {background:#222; border:1px solid #555; max-height:150px; overflow-y:auto; position:absolute; z-index:1000; width:calc(100% - 26px); border-radius:4px;}
+  .autocomplete-suggestion {padding:10px; cursor:pointer;}
+  .autocomplete-suggestion:hover {background:#444;}
+
+  /* Case résumé draggable */
+  #resume-slider {
+    position:absolute; top:120px; left:20px;
+    width:300px; background:#ffd000ec; padding:20px; border-radius:12px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+    cursor:move; z-index:999;
+  }
+  #resume-slider h3 {margin-top:0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LS TAXI</h1>
+  <p>Service disponible 24h/24 – 7j/7</p>
+</header>
+
+<!-- Slider résumé draggable -->
+<div id="resume-slider">
+  <h3 id="resume-title">Services</h3>
+  <p id="resume-text">Découvrez nos services premium pour tous vos déplacements.</p>
+  <div style="text-align:right;">
+    <a id="resume-button" class="btn" onclick="showPage('services')">En savoir +</a>
+  </div>
+</div>
+
+<nav>
+  <a onclick="showPage('accueil')">Accueil</a>
+  <a onclick="showPage('services')">Services</a>
+  <a onclick="showPage('vehicules')">Véhicules</a>
+  <a onclick="showPage('reservation')">Réservation</a>
+  <a onclick="showPage('contact')">Contact</a>
+</nav>
+
+<!-- ACCUEIL -->
+<section id="accueil">
+  <h2>Bienvenue</h2>
+  <p style="max-width:700px; margin:auto; text-align:center; font-size:18px;">
+    Chauffeur privé professionnel basé à Lyon. Disponible 24h/24 et 7j/7, nous vous garantissons confort, sécurité et ponctualité pour tous vos déplacements personnels et professionnels.
+  </p>
+  <div style="text-align:center;">
+    <a class="btn" onclick="showPage('services')">En savoir +</a>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <h2>Nos Services Premium</h2>
+  <div class="grille">
+    <div class="service-card">
+      <img src="gare-tgv.jpg" alt="">
+      <h3>Transferts gares / aéroports</h3>
+      <p>Ponctualité et confort pour tous vos trajets.</p>
+    </div>
+    <div class="service-card">
+      <img src="calendrier.png" alt="">
+      <h3>Déplacements Quotidien</h3>
+      <p>Déplacement qu quotidien confortablement pour vos rendez-vous.</p>
+    </div>
+    <div class="service-card">
+      <img src="istockphoto-2163750138-612x612.jpg" alt="">
+      <h3>Longues distances</h3>
+      <p>Confort premium pour vos trajets longue distance.</p>
+    </div>
+    <div class="service-card">
+      <img src="logo-taxi-conventionnee-2.png" alt="">
+      <h3>Transport médical</h3>
+      <p>Rapide et sécurisé pour vos envois urgents.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VÉHICULES -->
+<section id="vehicules">
+  <h2>Nos Véhicules</h2>
+  <div class="vehicules">
+    <div class="carte">
+      <img src="tesla.png" alt="Tesla Model Y">
+      <h3>Tesla Model Y</h3>
+      <p>100% électrique, silencieuse et ultra confortable.</p>
+    </div>
+    <div class="carte">
+      <img src="mercedes.png" alt="Mercedes AMG Classe E 220">
+      <h3>Mercedes AMG Classe E 220</h3>
+      <p>Luxe, élégance et performance pour vos trajets premium.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RÉSERVATION -->
+<section id="reservation">
+  <h2>Réservez votre trajet</h2>
+  <form id="reservationForm" onsubmit="event.preventDefault(); alert('Demande envoyée !');">
+    <div style="position:relative;">
+      <input id="start" type="text" placeholder="Adresse de départ" required autocomplete="off">
+      <div id="start-suggestions" class="autocomplete-suggestions"></div>
+    </div>
+    <div style="position:relative;">
+      <input id="end" type="text" placeholder="Adresse d’arrivée" required autocomplete="off">
+      <div id="end-suggestions" class="autocomplete-suggestions"></div>
+    </div>
+    <label>Distance (km)</label>
+    <input id="distance" type="text" placeholder="Distance calculée" readonly>
+    <label>Véhicule</label>
+    <select id="vehicle" onchange="calculatePrice()" required>
+      <option value="">--Choisissez--</option>
+      <option value="tesla">Tesla Model Y</option>
+      <option value="mercedes">Mercedes AMG E 220</option>
+    </select>
+    <label>Date & Heure</label>
+    <input id="datetime" type="datetime-local" required onchange="calculatePrice()">
+    <textarea placeholder="Message (optionnel)"></textarea>
+    <p id="priceDisplay" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
+    <button type="submit">Envoyer ma demande</button>
+  </form>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>Contactez-nous</h2>
+  <p style="text-align:center; font-size:17px;">
+    📞 <b>+33 07 67 07 41 76</b><br/>
+    ✉ <b>lyonservicestaxi@gmail.com</b><br/>
+    📍 Lyon et alentours 24/24 / 7j/7j
+  </p>
+</section>
+
+<footer>
+  © 2025 LS TAXI – Tous droits réservés
+</footer>
+
+<script>
+// Navigation
+function showPage(pageId){ 
+  document.querySelectorAll("section").forEach(sec=>sec.style.display="none"); 
+  document.getElementById(pageId).style.display="block";
+}
+document.addEventListener("DOMContentLoaded",()=>showPage('accueil'));
+
+// Autocomplete
+async function searchAddress(query){
+  if(!query) return [];
+  const resp=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5`);
+  const data=await resp.json();
+  return data;
+}
+function setupAutocomplete(inputId,suggestionsId){
+  const input=document.getElementById(inputId);
+  const suggs=document.getElementById(suggestionsId);
+  input.addEventListener('input',async ()=>{
+    const results=await searchAddress(input.value);
+    suggs.innerHTML='';
+    results.forEach(r=>{
+      const div=document.createElement('div'); div.className='autocomplete-suggestion';
+      div.textContent=r.display_name;
+      div.onclick=()=>{
+        input.value=r.display_name; 
+        input.dataset.lat=r.lat; 
+        input.dataset.lon=r.lon; 
+        suggs.innerHTML='';
+      };
+      suggs.appendChild(div);
+    });
+  });
+}
+setupAutocomplete('start','start-suggestions');
+setupAutocomplete('end','end-suggestions');
+
+// Price calculation
+function calculatePrice(){
+  const distance=parseFloat(document.getElementById('distance').value);
+  const vehicle=document.getElementById('vehicle').value;
+  const datetime=new Date(document.getElementById('datetime').value);
+  if(!distance || !vehicle || isNaN(datetime.getTime())) {document.getElementById('priceDisplay').textContent=''; return;}
+  let baseRate=(vehicle==='tesla')?2:3;
+  let price=baseRate*distance;
+  const hour=datetime.getHours();
+  const day=datetime.getDay();
+  if(hour<6 || hour>22 || day===0 || day===6) price*=1.2;
+  document.getElementById('priceDisplay').textContent='Prix estimé : '+price.toFixed(2)+' €';
+}
+
+// Slider résumé
+const slides = [
+  { title: 'Services', text: 'Découvrez nos services premium pour tous vos déplacements.', page: 'services' },
+  { title: 'Véhicules', text: 'Nos véhicules haut de gamme pour un confort optimal.', page: 'vehicules' },
+  { title: 'Réservation', text: 'Réservez facilement votre trajet en ligne.', page: 'reservation' },
+  { title: 'Contact', text: 'Contactez-nous pour toute demande ou information.', page: 'contact' }
+];
+let currentSlide = 0;
+function showSlide(index){
+  const slide = slides[index];
+  document.getElementById('resume-title').textContent = slide.title;
+  document.getElementById('resume-text').textContent = slide.text;
+  document.getElementById('resume-button').onclick = () => showPage(slide.page);
+}
+showSlide(0);
+setInterval(()=>{
+  currentSlide = (currentSlide + 1) % slides.length;
+  showSlide(currentSlide);
+}, 5000);
+
+// Drag & Drop résumé
+const slider = document.getElementById('resume-slider');
+let offsetX, offsetY, isDown=false;
+
+slider.addEventListener('mousedown', function(e){
+  isDown = true;
+  offsetX = e.clientX - slider.offsetLeft;
+  offsetY = e.clientY - slider.offsetTop;
+});
+document.addEventListener('mouseup', ()=> isDown=false);
+document.addEventListener('mousemove', function(e){
+  if(!isDown) return;
+  slider.style.left = (e.clientX - offsetX) + 'px';
+  slider.style.top = (e.clientY - offsetY) + 'px';
+});
+</script>
+
+</body>
+</html>
